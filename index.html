@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Madyorith 💗</title>
+<style>
+body{
+    margin:0;
+    background:#0d0d18;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    font-family:Arial, sans-serif;
+    color:white;
+}
+
+h2{
+    margin-top:20px;
+    color:#ff6fa5;
+}
+
+canvas{
+    margin-top:20px;
+    background:#1a1a2e;
+    box-shadow:0 0 40px rgba(255,105,180,0.5);
+}
+
+#progressText{
+    margin-top:15px;
+    width:500px;
+    text-align:center;
+    color:#ffc1e3;
+    font-size:17px;
+}
+
+#finalMessage{
+    margin-top:20px;
+    display:none;
+    text-align:center;
+    font-size:20px;
+    color:#ff6fa5;
+}
+</style>
+</head>
+<body>
+
+<h2>Madyorith 💗</h2>
+<canvas id="maze" width="500" height="500"></canvas>
+<div id="progressText"></div>
+<div id="finalMessage"></div>
+
+<script>
+const canvas = document.getElementById("maze");
+const ctx = canvas.getContext("2d");
+
+const size = 25;
+const rows = 20;
+const cols = 20;
+
+let player = {x:1,y:1};
+
+const maze = [
+[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+[1,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0,1],
+[1,0,1,1,1,0,1,0,1,0,1,0,1,0,1,1,1,1,0,1],
+[1,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,0,1],
+[1,0,1,0,1,1,1,1,1,1,1,0,1,1,1,1,0,1,0,1],
+[1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,1],
+[1,1,1,0,1,0,1,1,1,0,1,1,1,1,0,1,1,1,0,1],
+[1,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,1,0,1],
+[1,0,1,1,1,1,1,0,1,1,1,1,0,1,1,1,0,1,0,1],
+[1,0,1,0,0,0,1,0,0,0,0,1,0,0,0,1,0,1,0,1],
+[1,0,1,0,1,0,1,1,1,1,0,1,1,1,0,1,0,1,0,1],
+[1,0,0,0,1,0,0,0,0,1,0,0,0,1,0,1,0,0,0,1],
+[1,1,1,1,1,1,1,1,0,1,1,1,0,1,0,1,1,1,1,1],
+[1,0,0,0,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,1],
+[1,0,1,1,1,1,0,1,1,1,0,1,0,1,1,1,1,1,0,1],
+[1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,1],
+[1,1,1,1,0,1,1,1,0,1,1,1,1,1,1,1,0,1,0,1],
+[1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1],
+[1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+const pieces = [
+{x:18,y:1,text:"Gracias por quedarte."},
+{x:18,y:18,text:"Por caminar conmigo incluso cuando el camino no es fácil."},
+{x:1,y:18,text:"Gracias por darme ánimo cuando mis fuerzas se acaban."},
+{x:9,y:9,text:"Si pudiera elegir todos mis días, los elegiría contigo."}
+];
+
+let currentPiece=0;
+let message = [];
+
+function draw(){
+ctx.clearRect(0,0,500,500);
+
+for(let y=0;y<rows;y++){
+for(let x=0;x<cols;x++){
+if(maze[y][x]===1){
+ctx.strokeStyle="#ff4fa3";
+ctx.lineWidth=4;
+ctx.strokeRect(x*size,y*size,size,size);
+}
+}
+}
+
+for(let i=currentPiece;i<pieces.length;i++){
+ctx.fillStyle="gold";
+ctx.beginPath();
+ctx.arc(pieces[i].x*size+size/2,pieces[i].y*size+size/2,8,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle="black";
+ctx.font="12px Arial";
+ctx.textAlign="center";
+ctx.textBaseline="middle";
+ctx.fillText(i+1,pieces[i].x*size+size/2,pieces[i].y*size+size/2);
+}
+
+ctx.fillStyle="white";
+ctx.beginPath();
+ctx.arc(player.x*size+size/2,player.y*size+size/2,8,0,Math.PI*2);
+ctx.fill();
+}
+
+function move(dx,dy){
+let nx=player.x+dx;
+let ny=player.y+dy;
+if(maze[ny][nx]===0){
+player.x=nx;
+player.y=ny;
+}
+
+if(currentPiece<pieces.length &&
+player.x===pieces[currentPiece].x &&
+player.y===pieces[currentPiece].y){
+
+message.push(pieces[currentPiece].text);
+document.getElementById("progressText").innerHTML = message.join("<br><br>");
+currentPiece++;
+
+if(currentPiece===pieces.length){
+document.getElementById("finalMessage").style.display="block";
+document.getElementById("finalMessage").innerText=
+"Con amor\nTito 💗";
+}
+}
+draw();
+}
+
+document.addEventListener("keydown",e=>{
+if(e.key==="ArrowUp")move(0,-1);
+if(e.key==="ArrowDown")move(0,1);
+if(e.key==="ArrowLeft")move(-1,0);
+if(e.key==="ArrowRight")move(1,0);
+});
+
+draw();
+</script>
+
+</body>
+</html>
