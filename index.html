@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Madyorith 💗</title>
+
 <style>
 body{
     margin:0;
@@ -23,11 +25,14 @@ canvas{
     margin-top:20px;
     background:#1a1a2e;
     box-shadow:0 0 40px rgba(255,105,180,0.5);
+    max-width:90vw;
+    height:auto;
 }
 
 #progressText{
     margin-top:15px;
-    width:500px;
+    width:90%;
+    max-width:500px;
     text-align:center;
     color:#ffc1e3;
     font-size:17px;
@@ -39,15 +44,50 @@ canvas{
     text-align:center;
     font-size:20px;
     color:#ff6fa5;
+    white-space:pre-line;
+}
+
+/* BOTONES PARA CELULAR */
+
+#controls{
+    margin-top:20px;
+    text-align:center;
+}
+
+#controls button{
+    font-size:22px;
+    padding:10px 18px;
+    margin:6px;
+    background:#ff4fa3;
+    border:none;
+    border-radius:12px;
+    color:white;
+}
+
+/* En pantallas grandes ocultamos botones táctiles */
+@media (min-width:768px){
+    #controls{
+        display:none;
+    }
 }
 </style>
 </head>
 <body>
 
 <h2>Madyorith 💗</h2>
+
 <canvas id="maze" width="500" height="500"></canvas>
+
 <div id="progressText"></div>
 <div id="finalMessage"></div>
+
+<!-- CONTROLES TÁCTILES -->
+<div id="controls">
+    <button onclick="move(0,-1)">⬆</button><br>
+    <button onclick="move(-1,0)">⬅</button>
+    <button onclick="move(0,1)">⬇</button>
+    <button onclick="move(1,0)">➡</button>
+</div>
 
 <script>
 const canvas = document.getElementById("maze");
@@ -93,7 +133,7 @@ let currentPiece=0;
 let message = [];
 
 function draw(){
-ctx.clearRect(0,0,500,500);
+ctx.clearRect(0,0,canvas.width,canvas.height);
 
 for(let y=0;y<rows;y++){
 for(let x=0;x<cols;x++){
@@ -127,7 +167,8 @@ ctx.fill();
 function move(dx,dy){
 let nx=player.x+dx;
 let ny=player.y+dy;
-if(maze[ny][nx]===0){
+
+if(maze[ny] && maze[ny][nx]===0){
 player.x=nx;
 player.y=ny;
 }
